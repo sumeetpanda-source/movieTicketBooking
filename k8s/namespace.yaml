@@ -1,0 +1,9 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: movie-booking
+  labels:
+    name: movie-booking
+    environment: production
+  annotations:
+    description: "Namespace for Movie Ticket Booking Application"

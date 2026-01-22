@@ -1,0 +1,53 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+namespace: movie-booking
+
+# Common labels applied to all resources
+commonLabels:
+  app: movie-booking
+  managed-by: kustomize
+
+# Resources to include
+resources:
+  - namespace.yaml
+  - configmap.yaml
+  - secret.yaml
+  - rbac.yaml
+  - deployment.yaml
+  - service.yaml
+  - hpa.yaml
+  - ingress.yaml
+  - networkpolicy.yaml
+
+# Image customization
+images:
+  - name: movie-booking
+    newName: movie-booking
+    newTag: 1.0.0
+
+# Replicas override
+replicas:
+  - name: movie-booking-app
+    count: 3
+
+# Common annotations
+commonAnnotations:
+  environment: production
+  team: backend
+  slack: #platform-team
+
+# Patches for production
+patchesJson6902:
+  - target:
+      group: apps
+      version: v1
+      kind: Deployment
+      name: movie-booking-app
+    patch: |-
+      - op: replace
+        path: /spec/template/spec/containers/0/resources/limits/memory
+        value: 1024Mi
+      - op: replace
+        path: /spec/template/spec/containers/0/resources/limits/cpu
+        value: 500m
